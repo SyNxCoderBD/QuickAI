@@ -1,0 +1,7 @@
+frames/
+scene.blend
+voice.wav
+music.wav
+*.pyc
+__pycache__/
+*.blend1
