@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QuickAI PC Host</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <main class="popup-card">
+    <div class="brand"><span>◆</span> QuickAI <small>PC host</small></div>
+    <p class="muted">Share this PC and control the selected Chrome tab from your phone.</p>
+    <label>Room code<input id="room" maxlength="8" autocapitalize="characters" placeholder="ABC234" /></label>
+    <label>Input target tab<select id="targetTab"></select></label>
+    <details>
+      <summary>Supabase & network settings</summary>
+      <label>Project URL<input id="url" type="url" placeholder="https://xxxx.supabase.co" /></label>
+      <label>Anon public key<textarea id="anonKey" rows="2" placeholder="eyJhbGciOi…"></textarea></label>
+      <label>ICE servers (JSON)<textarea id="ice" rows="4" spellcheck="false"></textarea></label>
+    </details>
+    <div id="message" class="message" role="status"></div>
+    <div class="actions">
+      <button id="save" class="secondary">Save settings</button>
+      <button id="host" class="primary">Host this PC</button>
+      <button id="stop" class="secondary">Stop host</button>
+    </div>
+    <p class="fine">The controller is a website—no download. Input injection works in the selected Chrome tab; it is not an OS-wide accessibility service.</p>
+  </main>
+  <script src="js/default-config.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

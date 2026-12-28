@@ -1,0 +1,12 @@
+{
+  "name": "quickai-cloud-control",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "WebRTC phone/PC controller with Supabase Realtime signaling and a Chrome PC host.",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check server.js && node --check web/js/app.js && node --check web/js/controller.js && node --check web/js/host.js && node --check web/js/rtc.js && node --check web/js/signaling.js && node --check web/js/supabase.js && node --check extension/host.js && node --check extension/popup.js && node --check extension/background.js"
+  }
+}

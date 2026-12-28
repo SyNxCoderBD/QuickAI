@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f17" />
+  <title>QuickAI · Cloud Control</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="js/default-config.js"></script>
+  <!-- Vendored Supabase JS (built once, no runtime CDN needed) -->
+  <script src="vendor/supabase.js"></script>
+</head>
+<body>
+  <!-- App bar -->
+  <header class="appbar">
+    <div class="brand">
+      <span class="logo">◆</span>
+      <span class="brand-name">QuickAI</span>
+      <span class="brand-sub">Cloud Control</span>
+    </div>
+    <div class="appbar-right">
+      <span id="connPill" class="pill pill-off">Disconnected</span>
+      <button id="btnSettings" class="icon-btn" title="Settings" aria-label="Settings">⚙</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ===================== HOME ===================== -->
+    <section id="view-home" class="view active">
+      <div class="hero">
+        <h1>Control your PC.<br/><span class="accent">From anywhere. No controller install.</span></h1>
+        <p class="lede">Open this page on your phone or laptop to drive a remote PC in real time over a fast WebRTC link, signaled through your own Supabase project.</p>
+
+        <div class="home-actions">
+          <button id="btnCreate" class="btn btn-primary btn-lg">＋ Create session</button>
+          <div class="join-row">
+            <input id="joinCode" class="input" inputmode="text" autocapitalize="characters" placeholder="Enter room code" maxlength="8" />
+            <button id="btnJoin" class="btn btn-ghost">Join</button>
+          </div>
+        </div>
+
+        <div class="how">
+          <div class="how-card">
+            <div class="how-num">1</div>
+            <h3>Host the PC</h3>
+            <p>Install the QuickAI Chrome extension and click <b>Host this PC</b>. It shares your screen and accepts input.</p>
+          </div>
+          <div class="how-card">
+            <div class="how-num">2</div>
+            <h3>Open on phone</h3>
+            <p>On your phone, open the session link. You get a trackpad, mouse buttons and a full on-screen keyboard.</p>
+          </div>
+          <div class="how-card">
+            <div class="how-num">3</div>
+            <h3>Drive it</h3>
+            <p>Touch to move the cursor, tap to click, two fingers to scroll. Type anywhere with the keyboard.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ROLE PICK ===================== -->
+    <section id="view-role" class="view">
+      <div class="card center-card">
+        <h2>Room <span id="roleRoom" class="mono accent">------</span></h2>
+        <p class="muted">What do you want to do in this room?</p>
+        <div class="role-grid">
+          <button id="btnPickHost" class="role-btn">
+            <div class="role-ico">🖥️</div>
+            <h3>Share my screen</h3>
+            <p class="muted">Become the host. Use the extension for Chrome-tab input control, or share a tab/window from this page as a preview.</p>
+          </button>
+          <button id="btnPickController" class="role-btn">
+            <div class="role-ico">📱</div>
+            <h3>Control a device</h3>
+            <p class="muted">Watch the host's screen and send mouse, scroll and keyboard input.</p>
+          </button>
+        </div>
+        <button id="btnRoleBack" class="btn btn-ghost btn-sm">← Back</button>
+      </div>
+    </section>
+
+    <!-- ===================== HOST ===================== -->
+    <section id="view-host" class="view">
+      <div class="card center-card wide">
+        <h2>Hosting room <span id="hostRoom" class="mono accent">------</span></h2>
+        <p class="muted">For real input injection, use the QuickAI extension with a selected Chrome tab. This browser can also share a tab/window as a <b>view-only input preview</b>.</p>
+
+        <div class="host-status">
+          <span id="hostConn" class="pill pill-off">Waiting for controller…</span>
+          <span id="hostPeer" class="muted small"></span>
+        </div>
+        <p id="hostSupabase" class="tiny muted">Supabase: checking configuration…</p>
+
+        <div class="host-preview">
+          <video id="hostVideo" autoplay playsinline muted></video>
+          <div id="hostOverlay" class="host-overlay hidden"></div>
+        </div>
+
+        <div class="host-actions">
+          <button id="btnExtHost" class="btn btn-primary">Extension host instructions</button>
+          <button id="btnWebShare" class="btn btn-ghost">Share this tab/window</button>
+          <button id="btnCopyLink" class="btn btn-ghost">Copy invite link</button>
+          <button id="btnHostLeave" class="btn btn-danger">Leave</button>
+        </div>
+        <p class="tiny muted">Tip: use the same room code in the extension popup to host a selected Chrome tab with input injection.</p>
+      </div>
+    </section>
+
+    <!-- ===================== CONTROLLER ===================== -->
+    <section id="view-controller" class="view">
+      <div class="ctrl-top">
+        <span class="pill" id="ctrlRoom">Room ------</span>
+        <span class="pill" id="ctrlLatency">-- ms</span>
+        <span class="pill" id="ctrlState" data-state="idle">Connecting…</span>
+        <button id="btnCtrlFull" class="icon-btn" title="Fullscreen">⛶</button>
+        <button id="btnCtrlLeave" class="icon-btn danger" title="Leave">✕</button>
+      </div>
+
+      <div id="screenWrap" class="screen-wrap">
+        <video id="remoteVideo" autoplay playsinline></video>
+        <div id="ctrlHint" class="ctrl-hint">Waiting for the host's screen…</div>
+      </div>
+
+      <div class="ctrl-dock">
+        <div class="mode-switch">
+          <button id="modeMouse" class="mode-btn active">🖱 Trackpad</button>
+          <button id="modeKeys" class="mode-btn">⌨ Keyboard</button>
+        </div>
+
+        <!-- Trackpad surface -->
+        <div id="padSurface" class="pad-surface" aria-label="Remote trackpad">
+          <div class="pad-hint">Drag to move · tap to click · two fingers to scroll · long-press = right click</div>
+        </div>
+
+        <!-- On-screen keyboard -->
+        <div id="kbd" class="kbd hidden"></div>
+
+        <div class="ctrl-extra">
+          <button id="btnLeft" class="btn btn-sm">Left click</button>
+          <button id="btnRight" class="btn btn-sm">Right click</button>
+          <button id="btnMiddle" class="btn btn-sm">Middle click</button>
+          <button id="btnWin" class="btn btn-sm">⊞ Win</button>
+          <button id="btnCtrlAltDel" class="btn btn-sm">Ctrl+Alt+Del</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== SETTINGS MODAL ===================== -->
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Supabase connection</h3>
+        <button id="btnSettingsClose" class="icon-btn">✕</button>
+      </div>
+      <p class="muted small">QuickAI uses your own Supabase project only as a signaling relay (Realtime broadcast + presence). Paste your project URL and the <b>anon</b> public key.</p>
+      <label class="field">
+        <span>Project URL</span>
+        <input id="cfgUrl" class="input" placeholder="https://xxxx.supabase.co" />
+      </label>
+      <label class="field">
+        <span>Anon public key</span>
+        <input id="cfgKey" class="input" placeholder="eyJhbGciOi…" />
+      </label>
+      <label class="field">
+        <span>STUN / TURN (optional)</span>
+        <textarea id="cfgIce" class="input" rows="4" spellcheck="false" placeholder='[{"urls":"stun:stun.l.google.com:19302"}]'></textarea>
+      </label>
+      <div class="modal-actions">
+        <button id="btnCfgSave" class="btn btn-primary">Save</button>
+        <button id="btnCfgTest" class="btn btn-ghost">Test connection</button>
+      </div>
+      <p id="cfgMsg" class="tiny"></p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <noscript>QuickAI needs JavaScript to establish a WebRTC connection.</noscript>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

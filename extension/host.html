@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QuickAI · PC host</title>
+  <link rel="stylesheet" href="host.css" />
+  <script src="js/default-config.js"></script>
+  <script src="vendor/supabase.js"></script>
+</head>
+<body>
+  <main class="host-card">
+    <div class="brand"><span>◆</span> QuickAI <small>PC host</small></div>
+    <h1>Share this PC</h1>
+    <p class="muted">Choose what to share, then open the controller invite on your phone. Keep this host tab running.</p>
+    <div class="fields">
+      <label>Room code<input id="room" maxlength="8" autocapitalize="characters" placeholder="ABC234" /></label>
+      <label>Input target tab<select id="targetTab"></select></label>
+    </div>
+    <div class="status-row"><span id="status" class="pill">Not hosting</span><span id="latency" class="muted"></span></div>
+    <p id="supabaseStatus" class="fine">Supabase: checking configuration…</p>
+    <div class="preview"><video id="preview" autoplay muted playsinline></video><div id="empty">Your shared screen will appear here</div></div>
+    <div class="actions"><button id="start" class="primary">Choose screen & host</button><button id="stop" class="secondary" disabled>Stop</button></div>
+    <p id="message" class="message" role="status"></p>
+    <p class="fine">For accurate mouse coordinates, choose Tab capture and select that same tab as the input target. Screen/window capture is also available, but Chrome debugger input is scoped to the selected tab viewport.</p>
+  </main>
+  <script type="module" src="host.js"></script>
+</body>
+</html>

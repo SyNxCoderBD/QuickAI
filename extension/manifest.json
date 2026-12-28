@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "QuickAI PC Host",
+  "version": "1.0.0",
+  "description": "Share a Chrome screen over WebRTC and control the selected tab from the QuickAI web controller.",
+  "permissions": ["desktopCapture", "debugger", "tabs", "storage"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "action": {
+    "default_title": "QuickAI PC Host",
+    "default_popup": "popup.html"
+  }
+}
